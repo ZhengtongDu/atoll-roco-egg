@@ -92,12 +92,12 @@ enum Merchant {
         let source: String
         if url == primary {
             source = "好游快爆"
-            let rows = try document.nodes(forXPath: "//ul[contains(concat(' ',normalize-space(@class),' '),' shop-list ')]/li[contains(concat(' ',normalize-space(@class),' '),' on ')]")
-            products = try rows.map { row in
+            let rows = try document.nodes(forXPath: "//ul[contains(concat(' ',normalize-space(@class),' '),' shop-list ')]/li[@data-time]")
+            // 页面会保留已下架的商品，只有结束时间与本轮相符的行才参与提醒。
+            products = try rows.compactMap { row -> Product? in
                 let end = try row.text("./@data-time")
-                guard let epoch = Double(end), Date(timeIntervalSince1970:epoch) == expected else {
-                    throw Problem("好游快爆尚未更新本轮货架")
-                }
+                guard let epoch = Double(end), epoch.isFinite else {throw Problem("商品下架时间无效")}
+                guard Date(timeIntervalSince1970:epoch) == expected else {return nil}
                 let name = try row.text(".//em[@class='shop_name']")
                 let amount = try row.text(".//em[@class='shop_price']").replacingOccurrences(of:"价格：",with:"")
                     .replacingOccurrences(of:"w",with:"万").replacingOccurrences(of:"W",with:"万")

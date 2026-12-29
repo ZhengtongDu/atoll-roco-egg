@@ -1,4 +1,29 @@
-# 远行商人 · Atoll
+# Atoll 插件 · 远行商人和 AI 额度
+
+适用于装有 Atoll 的 Apple 芯片 Mac，包括 M2 MacBook。需要 macOS 14.6 或更新版本。两个应用均为纯 arm64，已在 Atoll 3.1.0 上测试。
+
+| 插件 | 展开 Atoll 后的位置 | 更新时间 |
+| --- | --- | --- |
+| 远行商人 | 「远行商人」标签页，炫彩蛋开售时提醒 | 每天北京时间 10:00 至 20:00，每两小时一次 |
+| [额度显示](quota/README.md) | 电量旁的 Codex 和 Antigravity 两个图标，悬停查看剩余比例及重置时间 | 每 30 分钟，唤醒后补查 |
+
+## 同时安装两个插件
+
+可以把这句话交给 Mac 上的 Codex 或 agy。
+
+> 请从 https://github.com/ZhengtongDu/atoll-roco-egg 下载仓库，在我的 M2 MacBook 上运行 bash install-all.sh 安装远行商人和 Codex、agy 额度插件，检查登录启动、Atoll 标签页、下次检查时间和两个额度来源。保留已有设置和购买记录，不要点击「买了！」。
+
+确认 Atoll 已启动，在「设置 → 扩展」中允许第三方扩展、刘海体验、扩展标签页、交互式网页内容和扩展实时活动。额度插件使用当前用户已安装并登录的 Codex CLI 和 agy。下载仓库后在根目录执行以下命令，无需管理员权限或编译器。
+
+~~~bash
+bash install-all.sh
+~~~
+
+安装器会校验仓库内的两个安装包、注册独立登录启动项并检查运行状态。再次执行即可更新。只检查安装包可以运行 `bash verify.sh`。安装包使用临时签名，未经 Apple 公证。如遇系统拦截，请保留系统安全设置，并按各插件说明从源码构建。
+
+单独安装远行商人用 `bash install.sh --release`，单独安装额度插件用 `bash quota/install.sh`。两者可以独立更新和移除。
+
+## 远行商人
 
 在 Mac 的 [Atoll](https://github.com/Ebullioscopic/Atoll) 里查看《洛克王国：世界》远行商人的炫彩精灵蛋。开售时，刘海处短暂显示价格和下架时间，展开「远行商人」可以再看。
 
@@ -8,13 +33,7 @@
 
 **买到后点「买了！」**，当轮提醒立即关闭。重启、重新安装或同一轮再次检查都不会重复提醒。按钮只记录你已买到，不执行购买。下架后按钮和提醒会自动消失，下一轮有货会重新提醒。
 
-## 交给 Codex 或 agy 安装
-
-把这句话发给 Mac 上的 Agent 就可以。
-
-> 请从 https://github.com/ZhengtongDu/atoll-roco-egg 下载并安装 Atoll 的「远行商人」插件，按 README 设置登录后启动，运行 status.sh 核对 Atoll 连接、标签页和下次检查时间。保留其他插件，不要替我点「买了！」。
-
-### 安装步骤
+### 单独安装远行商人
 
 需要 macOS 14.6 或更新版本及 [Atoll](https://github.com/Ebullioscopic/Atoll/releases)。已在 Atoll 3.1.0 上测试。请用当前 Mac 登录用户执行，不需要 sudo、游戏账号或 API 密钥。
 
@@ -30,7 +49,7 @@ bash status.sh
 
 3. 确认输出包含 `state = running` 和 `Atoll 连接 true · 标签页 true`，再核对下次例行检查时间。展开 Atoll 可以看到「远行商人」。检查时段外出现「暂无本轮有效货架」是正常情况。请保留购买确认给用户本人操作。
 
-**没有 Git 或开发工具时**，可以用 macOS 自带工具下载源码包和通用版。在运行脚本前可先检查内容。
+**没有 Git 或开发工具时**，可以用 macOS 自带工具下载仓库及 arm64 安装包。
 
 ```bash
 folder=$(mktemp -d)
@@ -41,7 +60,7 @@ bash install.sh --release
 bash status.sh
 ```
 
-默认安装优先使用本机 Swift 编译。没有编译器时，安装器会从 [GitHub Releases](https://github.com/ZhengtongDu/atoll-roco-egg/releases) 下载支持 Apple 芯片和 Intel 的应用，核对仓库中 `release.sha256` 和本地代码签名。发布包使用临时签名，未经 Apple 公证。如果 macOS 阻止运行，请保留系统安全设置，用 Xcode Command Line Tools 从源码编译。
+单独运行安装脚本时优先使用本机 Swift 编译。没有编译器时，安装器使用仓库内已校验的 arm64 包。
 
 ## 检查时间和提醒
 
@@ -58,7 +77,7 @@ bash status.sh
 | --- | --- |
 | `bash status.sh` | 核对后台进程、Atoll 授权、当前货架和下次检查 |
 | `bash test.sh` | 用 Swift 检查北京时间安排，在营业时查询两个真实来源，验证过期与重复提醒判断 |
-| `bash build.sh --universal` | 编译两种架构，生成 `.build/AtollRocoEgg.zip` |
+| `bash build.sh --arm64` | 从源码构建 Apple 芯片版安装包 |
 | `bash uninstall.sh` | 关闭本插件的提醒和标签页，移除自启动和应用，保留状态与日志 |
 
 如果标签页没有出现，请检查 Atoll 扩展权限和标签页数量上限，然后查看 `~/Library/Application Support/AtollRocoEgg/agent.log`。如果曾移除授权，请在 Atoll 中恢复。卸载时让 Atoll 保持运行，卸载后可在扩展设置中移除 `io.github.zhengtongdu.AtollRocoEgg` 的授权。其他扩展无需改动。

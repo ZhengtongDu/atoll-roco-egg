@@ -1,11 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
-version=$(/usr/bin/sw_vers -productVersion)
-if ! /usr/bin/awk -F. '{exit !($1 > 14 || ($1 == 14 && $2 >= 6))}' <<< "$version"; then
-    echo "需要 macOS 14.6 或更新版本。" >&2
-    exit 1
-fi
+source ./arm64.sh
 if ! /usr/bin/open -g -b com.Ebullioscopic.Atoll; then
     echo "请先安装并启动 Atoll，然后重试。" >&2
     exit 1
@@ -17,21 +13,14 @@ if [[ "$#" == 0 ]] && /usr/bin/xcode-select -p >/dev/null 2>&1 && /usr/bin/xcrun
     /bin/bash build.sh
     /usr/bin/ditto ".build/Atoll Roco Egg.app" "$stage/Atoll Roco Egg.app"
 elif [[ "$#" == 0 || "$1" == --release ]]; then
-    echo "下载并校验通用版。"
-    archive="$stage/AtollRocoEgg.zip"
-    /usr/bin/curl --fail --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
-        https://github.com/ZhengtongDu/atoll-roco-egg/releases/download/v1.0.0/AtollRocoEgg.zip -o "$archive"
-    actual=$(/usr/bin/shasum -a 256 "$archive" | /usr/bin/awk '{print $1}')
-    if [[ "$actual" != "$(cat release.sha256)" ]]; then
-        echo "安装包校验失败，已停止。" >&2
-        exit 1
-    fi
+    archive=packages/AtollRocoEgg-arm64.zip
+    check_archive "$archive" release.sha256
     /usr/bin/ditto -x -k "$archive" "$stage"
 else
     echo "用法：bash install.sh [--release]" >&2
     exit 1
 fi
-/usr/bin/codesign --verify --strict "$stage/Atoll Roco Egg.app"
+check_bundle "$stage/Atoll Roco Egg.app" "$label" AtollRocoEgg
 job="$stage/$label.plist"
 /usr/bin/plutil -create xml1 "$job"
 /usr/bin/plutil -insert Label -string "$label" "$job"
