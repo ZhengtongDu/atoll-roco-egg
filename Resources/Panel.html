@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:#fff;font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow:hidden}
+main{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 44% 120% at 80% 55%,#4b3979,transparent),linear-gradient(118deg,#111627,#20203e);margin:6px 10px;padding:18px 22px;height:calc(100vh - 12px);border-radius:20px;border:1px solid #ffffff16;display:flex;flex-direction:column;justify-content:space-between}
+header,footer{display:flex;align-items:center;gap:8px}
+header{color:#e4dafa;font-weight:600;letter-spacing:.06em}
+header span{display:flex;align-items:center;gap:6px;font-size:11px;padding:4px 9px;border-radius:16px;background:#ffffff14;color:#c4ffe7;letter-spacing:0;font-variant-numeric:tabular-nums}
+header span:before{content:"";width:6px;height:6px;border-radius:100%;background:currentColor}
+h1{font-size:clamp(21px,4.6vw,29px);line-height:1.2;letter-spacing:.02em;margin:0 0 6px;font-weight:680}
+p{margin:0;color:#ffdb96;font-size:15px;font-weight:550;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+section{width:68%}
+footer{color:#d1d1e5;font-size:11.5px;gap:0}
+footer span+span:before{content:"";display:inline-block;height:10px;width:1px;background:#ffffff30;margin:0 11px}
+button{position:absolute;right:9%;bottom:13px;min-width:20%;padding:7px 14px;background:#ddfff2;border:1px solid #fff9;border-radius:99px;box-shadow:0 3px 12px #1a143b66;color:#18383b;font:650 14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;cursor:pointer}
+button:hover{background:#b4ffe7}button:active{transform:scale(.97)}button:disabled{cursor:progress}
+svg{position:absolute;z-index:-1;width:38%;height:100%;right:0;top:0}
+.sale svg{height:82%}
+.quiet svg{filter:saturate(.18);opacity:.58}
+.quiet header span,.quiet p{color:#ced1ed}
+@media(max-width:450px){main{padding:14px}section{width:74%}svg{width:28%}footer{font-size:10px}h1{font-size:20px}button{right:4%;bottom:24px;font-size:13px;padding:6px 10px}footer span+span:before{margin:0 6px}}
+@media(max-width:380px){footer{align-items:start;flex-direction:column}footer span+span:before{display:none}p{font-size:13px}}
+</style>
+<main class="@STATE@">
+  <svg viewBox="0 0 210 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="shell" x1=".18" y1="0" x2=".68" y2="1">
+        <stop stop-color="#fff9dc"/><stop offset=".24" stop-color="#ffb8dc"/><stop offset=".52" stop-color="#b596f9"/><stop offset=".78" stop-color="#87d7ff"/><stop offset="1" stop-color="#40a6cd"/>
+      </linearGradient>
+      <radialGradient id="shine" cx=".32" cy=".23" r=".8">
+        <stop stop-color="#fff" stop-opacity=".7"/><stop offset=".64" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#43389a" stop-opacity=".46"/>
+      </radialGradient>
+      <path id="star" d="M0 -10 Q1 -1 8 0 Q1 1 0 10 Q-1 1 -8 0 Q-1 -1 0 -10Z"/>
+      <path id="egg" d="M104 26C80 26 56 79 56 104C56 163 152 163 152 104C152 76 127 26 104 26Z"/>
+      <clipPath id="crop"><use href="#egg"/></clipPath>
+    </defs>
+    <ellipse cx="104" cy="153" rx="46" ry="7" fill="#130b37" opacity=".4"/>
+    <g fill="#ffe9ac"><use href="#star" transform="translate(43 57)"/><use href="#star" transform="translate(151 41) scale(.8)"/><use href="#star" transform="translate(174 115) scale(.6)"/></g>
+    <g fill="#efe1ff"><circle cx="63" cy="34" r="1.8"/><circle cx="34" cy="116" r="2"/><circle cx="171" cy="68" r="2"/></g>
+    <g transform="rotate(11 104 92)">
+      <use href="#egg" fill="url(#shell)"/>
+      <g clip-path="url(#crop)">
+        <path d="M47 79Q80 133 162 73" fill="none" stroke="#f1fffd" stroke-width="12" opacity=".8"/>
+        <path d="M41 98Q88 152 168 82" fill="none" stroke="#78f3db" stroke-width="11"/>
+        <use href="#star" transform="translate(102 76) scale(1.9)" fill="#fffceb"/>
+        <use href="#star" transform="translate(128 85) scale(.66)" fill="#fffceb"/>
+        <use href="#egg" fill="url(#shine)"/>
+      </g>
+      <use href="#egg" fill="none" stroke="#fff" stroke-width="1.5" opacity=".54"/>
+      <ellipse cx="83" cy="60" rx="6" ry="16" transform="rotate(18 83 60)" fill="#fff" opacity=".66"/>
+    </g>
+  </svg>
+  <header>远行商人 <span>@BADGE@</span></header>
+  <section><h1>@TITLE@</h1><p>@DETAIL@</p></section>
+  <button type="button" hidden title="标记已买到，关闭本轮提醒">买了！</button>
+  <footer><span>@STAMP@</span><span>@FOOTER@</span></footer>
+</main>
+<script>
+const expiry = @EXPIRY@;
+const action = @ACTION@;
+const button = document.querySelector("button");
+button.hidden = !action;
+const expired = () => expiry > 0 && Date.now() >= expiry*1000;
+function checkExpiry() {
+  if (expired()) {
+    button.hidden = true;
+    document.querySelector("main").className = "quiet";
+    document.querySelector("h1").textContent = "上一轮已结束";
+    document.querySelector("p").textContent = "等待新货架";
+    document.querySelector("header span").textContent = "已到期";
+  }
+}
+button.addEventListener("click", () => {
+  if (!action || expired()) { checkExpiry(); return; }
+  button.disabled = true;
+  button.textContent = "确认中";
+  const failed = () => {
+    if (button.hidden) return;
+    button.disabled = false;
+    button.textContent = "请重试";
+    checkExpiry();
+  };
+  let ws;
+  try { ws = new WebSocket(action.url); } catch (error) { console.error(error); failed(); return; }
+  const timer = setTimeout(() => ws.close(), 5000);
+  ws.onopen = () => ws.send(JSON.stringify(action.message));
+  ws.onmessage = event => {
+    if (event.data === "ok" && !expired()) {
+      button.hidden = true;
+      document.querySelector("main").className = "quiet";
+      document.querySelector("h1").textContent = "本轮已买到";
+      document.querySelector("p").textContent = "本轮不再提醒，下一轮继续查看";
+      document.querySelector("header span").textContent = "已确认";
+    }
+    ws.close();
+  };
+  ws.onclose = () => { clearTimeout(timer); failed(); };
+});
+checkExpiry();
+if (expiry && !expired()) setTimeout(checkExpiry,Math.max(0,expiry*1000-Date.now()+20));
+document.addEventListener("visibilitychange",checkExpiry);
+</script>
+</html>
